@@ -14,6 +14,13 @@ const form = useForm({
     telefono: props.empresa.telefono,
 })
 
+const eliminar = () => {
+    if (!confirm('¿Desea eliminar esta empresa?')) {
+        return
+    }
+    form.delete(`/empresas/${props.empresa.id}`)
+}
+
 const submit = () => {
     if (props.empresa.id ) {
         form.put(`/empresas/${props.empresa.id}`)
@@ -101,14 +108,25 @@ const submit = () => {
                 >
             </div>
 
-            <button
-                type="submit"
-                class="bg-blue-600 text-white px-4 py-2 rounded"
-                :disabled="form.processing"
-            >
-                {{ btn_accion }}
-            </button>
+            <div class="flex items-center">
+                <button
+                    type="submit"
+                    class="bg-blue-600 text-white px-4 py-2 rounded"
+                    :disabled="form.processing"
+                >
+                    {{ btn_accion }}
+                </button>
 
+                <button
+                    v-if="props.empresa.id"
+                    type="button"
+                    @click="eliminar"
+                    class="bg-red-600 text-white px-4 py-2 rounded ml-2"
+                    :disabled="form.processing"
+                >
+                Eliminar
+                </button>
+            </div>
         </form>
 
     </div>
