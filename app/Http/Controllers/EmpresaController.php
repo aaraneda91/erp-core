@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Empresa;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class EmpresaController extends Controller
 {
@@ -12,15 +13,22 @@ class EmpresaController extends Controller
      */
     public function index()
     {
-        //
+        $empresas = Empresa::latest()->get();
+
+        return inertia('Empresas/Index', [
+            'empresas' => $empresas,
+        ]);
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(Empresa $empresa)
     {
-        //
+        return inertia('Empresas/Form', [
+            'empresa' => $empresa,
+            'btn_accion' => 'Registrar'
+        ]);
     }
 
     /**
@@ -28,7 +36,20 @@ class EmpresaController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate([
+            'nombre' => ['required', 'max:255'],
+            'slug' => ['required', 'max:255', 'unique:empresas,slug'],
+            'rut' => ['required', 'max:20'],
+            'correo' => ['nullable', 'email'],
+            'telefono' => ['nullable'],
+            'direccion' => ['nullable']
+        ]);
+
+        Empresa::create($validated);
+
+        return redirect()
+            ->route('empresas.index')
+            ->with('success', 'Empresa Creada correctamente');
     }
 
     /**
@@ -44,7 +65,10 @@ class EmpresaController extends Controller
      */
     public function edit(Empresa $empresa)
     {
-        //
+        return inertia('Empresas/Form',[
+            'empresa' => $empresa,
+            'btn_accion' => 'Actualizar'
+        ]);
     }
 
     /**
@@ -52,7 +76,24 @@ class EmpresaController extends Controller
      */
     public function update(Request $request, Empresa $empresa)
     {
-        //
+        $validated = $request->validate([
+            'nombre' => ['required', 'max:255'],
+            'slug' => [
+                'required',
+                'max:255',
+                Rule::unique('empresas', 'slug')
+                    ->ignore($empresa->id),
+            ],
+            'rut' => ['nullable', 'max:20'],
+            'correo' => ['nullable', 'email'],
+            'telefono' => ['nullable'],
+        ]);
+
+        $empresa->update($validated);
+
+        return redirect()
+            ->route('empresas.index')
+            ->with('success', 'Empresa actualizada correctamente');
     }
 
     /**

@@ -12,4 +12,15 @@ class Empresa extends Model
             ->withPivot('es_propietario')
             ->withTimestamps();
     }
+
+    protected $table = 'empresas';
+
+    protected $fillable = [
+        'nombre',
+        'slug',
+        'rut',
+        'correo',
+        'telefono',
+        'activo'
+    ];
 }
