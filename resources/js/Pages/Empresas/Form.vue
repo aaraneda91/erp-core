@@ -3,15 +3,15 @@ import { useForm } from '@inertiajs/vue3'
 
 const props = defineProps({
     empresa: Object,
-    btn_accion: Object
+    btn_accion: String
 })
 
 const form = useForm({
-    nombre: props.empresa.nombre,
-    slug: props.empresa.slug,
-    rut: props.empresa.rut,
-    correo: props.empresa.correo,
-    telefono: props.empresa.telefono,
+    nombre: props.empresa.nombre ?? '',
+    slug: props.empresa.slug ?? '',
+    rut: props.empresa.rut ?? '',
+    correo: props.empresa.correo ?? '',
+    telefono: props.empresa.telefono ?? '',
 })
 
 const eliminar = () => {
